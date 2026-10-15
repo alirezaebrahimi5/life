@@ -1,0 +1,10 @@
+{
+  "name": "hearth-harvest",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Cozy farming & restaurant web game",
+  "scripts": {
+    "dev": "python3 serve.py 8765",
+    "start": "python3 serve.py 8765"
+  }
+}

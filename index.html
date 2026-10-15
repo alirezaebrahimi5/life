@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hearth &amp; Harvest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="cv"></canvas>
+
+  <div id="hud" class="hidden">
+    <div id="clock" class="paper">
+      <div id="date"></div>
+      <div id="time"></div>
+      <div id="weather"></div>
+    </div>
+    <div id="gold" class="paper"></div>
+    <div id="where" class="paper"></div>
+  </div>
+  <div id="needs" class="paper hidden">
+    <div class="need" title="Food"><span>🍞</span><div class="nb"><div id="nHunger"></div></div></div>
+    <div class="need" title="Water"><span>💧</span><div class="nb"><div id="nThirst"></div></div></div>
+    <div class="need" title="Health"><span>❤</span><div class="nb"><div id="nHealth"></div></div></div>
+    <div id="sickTag">🤒 Sick — visit the Clinic</div>
+  </div>
+  <div id="energy" class="paper hidden"><div id="energyFill"></div></div>
+  <div id="hotbar" class="paper hidden"></div>
+  <div id="prompt"></div>
+  <div id="toasts"></div>
+
+  <div id="modal" class="hidden">
+    <div class="panel paper">
+      <div class="ph"><h2 id="mtitle"></h2><button id="mclose" class="btn">✕</button></div>
+      <div id="mbody"></div>
+    </div>
+  </div>
+  <div id="tip"></div>
+
+  <div id="title">
+    <div class="title-card paper">
+      <canvas id="titleArt" width="720" height="280"></canvas>
+      <h1>Hearth &amp; Harvest</h1>
+      <p class="sub">Grow it. Cook it. Serve it.</p>
+      <div class="row center">
+        <button id="btnContinue" class="btn big primary">Continue</button>
+        <button id="btnNew" class="btn big">New Farm</button>
+      </div>
+      <p class="muted">WASD / arrows to move · E / Space to act · H for help</p>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/data2.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/art2.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/cooking.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/places.js"></script>
+  <script src="js/build.js"></script>
+  <script src="js/fishing.js"></script>
+  <script src="js/life.js"></script>
+  <script src="js/restaurant.js"></script>
+  <script src="js/animals.js"></script>
+  <script src="js/villagers.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/shops.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
