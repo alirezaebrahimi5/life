@@ -1,10 +1,20 @@
 {
   "name": "hearth-harvest",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "description": "Cozy farming & restaurant web game",
+  "description": "Cozy farming, cooking and life-sim game with an infinite procedural frontier",
   "scripts": {
     "dev": "python3 serve.py 8765",
-    "start": "python3 serve.py 8765"
+    "start": "python3 serve.py 8765",
+    "tauri": "tauri",
+    "app:dev": "tauri dev",
+    "app:build": "tauri build",
+    "android:init": "tauri android init",
+    "android:dev": "tauri android dev",
+    "android:build": "tauri android build --apk",
+    "android:build:debug": "tauri android build --debug --apk"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.12.3"
   }
 }

@@ -26,7 +26,8 @@
   function resize() {
     dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
-    zoom = Math.max(.7, Math.min(1.7, innerHeight / (12.5 * T)));
+    // show ~12.5 tiles vertically on landscape screens and ~9 tiles across in portrait
+    zoom = Math.max(.55, Math.min(1.7, innerHeight / ((innerHeight < 600 ? 8.5 : 12.5) * T), innerWidth / (9 * T)));
     VW = innerWidth / zoom; VH = innerHeight / zoom;
   }
   addEventListener('resize', resize);
@@ -144,12 +145,15 @@
     if (KEYMAP[k]) keys[KEYMAP[k]] = false;
   });
   addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouse.down = false; });
-  cv.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true; mouse.inside = true; });
-  cv.addEventListener('mouseleave', () => { mouse.inside = false; mouse.down = false; });
-  addEventListener('mouseup', () => { mouse.down = false; });
-  cv.addEventListener('mousedown', e => {
+  cv.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true; mouse.inside = true; });
+  cv.addEventListener('pointerleave', () => { mouse.inside = false; mouse.down = false; });
+  addEventListener('pointerup', () => { mouse.down = false; });
+  cv.addEventListener('pointerdown', e => {
     if (!started || G.ui.modalOpen || e.button !== 0) return;
-    mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true; mouse.inside = true; mouse.down = true;
+    e.preventDefault();
+    mouse.x = e.clientX; mouse.y = e.clientY; mouse.down = true;
+    const touch = e.pointerType !== 'mouse';
+    mouse.active = !touch; mouse.inside = !touch;
     if (G.fishing.state) { G.fishing.press(); return; }
     const t = mouseTile();
     if (inReach(t)) act(t);
@@ -173,14 +177,19 @@
     G.fishing.hold = !!(keys.act || mouse.down);
     let dx = 0, dy = 0;
     if (keys.left) dx--; if (keys.right) dx++; if (keys.up) dy--; if (keys.down) dy++;
+    const analog = G.joy.active && !dx && !dy;
+    if (analog) { dx = G.joy.x; dy = G.joy.y; }
     if (G.fishing.state && (dx || dy)) { if (G.fishing.state === 'game') { dx = dy = 0; } else G.fishing.cancel(); }
     P.moving = !!(dx || dy);
     if (P.moving) {
       mouse.active = false;
-      if (dx && dy) { dx *= .7071; dy *= .7071; }
-      if (dx && !dy) P.dir = dx < 0 ? 'left' : 'right';
-      else if (dy && !dx) P.dir = dy < 0 ? 'up' : 'down';
-      else if (!((P.dir === 'left' && dx < 0) || (P.dir === 'right' && dx > 0) || (P.dir === 'up' && dy < 0) || (P.dir === 'down' && dy > 0))) P.dir = dy < 0 ? 'up' : 'down';
+      if (analog) P.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
+      else {
+        if (dx && dy) { dx *= .7071; dy *= .7071; }
+        if (dx && !dy) P.dir = dx < 0 ? 'left' : 'right';
+        else if (dy && !dx) P.dir = dy < 0 ? 'up' : 'down';
+        else if (!((P.dir === 'left' && dx < 0) || (P.dir === 'right' && dx > 0) || (P.dir === 'up' && dy < 0) || (P.dir === 'down' && dy > 0))) P.dir = dy < 0 ? 'up' : 'down';
+      }
       const sp = SPEED * G.life.speedMul() * dt, m = curMap();
       const nx = P.x + dx * sp;
       if (!collides(m, nx, P.y)) P.x = nx;
@@ -464,6 +473,7 @@
     ['hud', 'energy', 'hotbar', 'needs'].forEach(id => document.getElementById(id).classList.remove('hidden'));
     started = true;
     G.started = true;
+    G.touch.apply();
     G.audio.init(); G.audio.apply();
     if (!G.S.requests.length) G.villagers.fill(true);
     fade = 1;
@@ -489,6 +499,9 @@
       G.save();
     };
     addEventListener('beforeunload', () => { if (started) G.save(); });
+    // mobile apps get paused instead of unloaded: save whenever the game goes to the background
+    document.addEventListener('visibilitychange', () => { if (document.hidden && started) G.save(); });
+    G.touch.init();
     requestAnimationFrame(frame);
   }
   boot();

@@ -2,15 +2,43 @@
 
 A cozy 2D farming and restaurant game for the web, in a flat, hand-drawn style. Every graphic is drawn in code on a `<canvas>`; there are no image files.
 
-## Run
+## Run in a browser
 
 ```bash
 npm run dev
 ```
 
-(This runs `python3 serve.py`.)
+Then open http://localhost:8765. The game lives in `web/` and needs no build step.
 
-Then open http://localhost:8765. (Opening `index.html` directly also works.)
+## Play on a phone or tablet
+
+Touch controls switch on automatically on touch screens: a virtual joystick, ✋ to act (hold it to reel in fish), 🍴 to use or eat, ⤴ to pick things up, and shortcut buttons for the backpack, the Structure Book, recipes, the journal and the menu. You can also tap nearby tiles. To force touch controls on or off, use **Esc → Touch controls**.
+
+## Desktop and Android app (Tauri v2)
+
+The app is a [Tauri v2](https://v2.tauri.app) shell around `web/`; Rust code is in `src-tauri/`.
+
+```bash
+npm install
+npm run app:dev            # desktop window
+npm run app:build          # desktop installers
+```
+
+### Android
+
+Requirements: Rust with Android targets (`rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android`), JDK 17, and the Android SDK + NDK.
+
+```bash
+export JAVA_HOME=/Library/Java/JavaVirtualMachines/temurin-17.jdk/Contents/Home
+export ANDROID_HOME=$HOME/Library/Android/sdk
+export NDK_HOME=$ANDROID_HOME/ndk/26.1.10909125
+
+npm run android:dev                                            # run on a connected device or emulator
+npx tauri android build --debug --apk --target aarch64         # debug APK
+npm run android:build                                          # release APK (needs signing)
+```
+
+The debug APK is written to `src-tauri/gen/android/app/build/outputs/apk/`. Install it with `adb install -r <apk>`. On Android the game runs in landscape, full screen, with the screen kept awake, and it saves whenever the app goes to the background.
 
 ## Gameplay loop
 
@@ -42,7 +70,7 @@ Seasons last 28 days. Crops wither when their season ends. The game autosaves ea
 
 ## Code map
 
-| File | What it does |
+| File (in `web/`) | What it does |
 |---|---|
 | `js/data.js` | constants, items, crops, pantry staples |
 | `js/art.js` | hand-drawn rendering: wobbly shapes, sprites, icons, buildings, characters |
@@ -65,4 +93,5 @@ Seasons last 28 days. Crops wither when their season ends. The game autosaves ea
 | `js/events.js` | daily world events and the Journal (world map, codex, news) |
 | `js/art3.js` | art for generated content, biome decorations and frontier features |
 | `js/ui.js` | HUD and all panels (store, chest, bin, stove, recipe book, menu board) |
+| `js/touch.js` | on-screen joystick and buttons for touch devices |
 | `js/main.js` | input, player movement, camera, render loop |

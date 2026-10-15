@@ -1,0 +1,4 @@
+# Tauri 2.12 needs Rust 1.90+. Pinned here so the project builds without touching your default toolchain.
+[toolchain]
+channel = "1.90.0"
+targets = ["aarch64-linux-android", "armv7-linux-androideabi", "i686-linux-android", "x86_64-linux-android"]

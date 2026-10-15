@@ -217,6 +217,7 @@
         btn('Recipe book (R)', () => U.openBook()),
         btn('How to play', () => U.openHelp(false)),
         btn('Sound settings', () => U.openSound()),
+        btn(`Touch controls: ${G.touch.pref()}`, () => { const o = ['auto', 'on', 'off']; G.touch.setPref(o[(o.indexOf(G.touch.pref()) + 1) % 3]); U.refresh(); }),
         btn('Save & quit to title', () => { G.save(); location.reload(); }),
       );
       b.append(r);

@@ -177,3 +177,79 @@ input[type=range] { width: 220px; accent-color: var(--accent); }
 .swatch.sel { box-shadow: 0 0 0 3px var(--accent); }
 .preview-char { width: 160px; height: 200px; background: #f3e3c3; border: 3px solid var(--ink); border-radius: 16px 8px 18px 10px; }
 .rep.small { width: 80px; height: 10px; }
+
+/* ---------- touch controls ---------- */
+html, body { touch-action: none; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+#mbody { touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+#touch { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+#touch > * { pointer-events: auto; }
+#joy {
+  position: absolute; left: calc(18px + env(safe-area-inset-left)); bottom: 22px; width: 132px; height: 132px; border-radius: 50%;
+  background: rgba(251, 243, 225, .35); border: 3px solid rgba(58, 42, 34, .55); touch-action: none;
+}
+#joyKnob {
+  position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%;
+  background: rgba(251, 243, 225, .9); border: 3px solid var(--ink); box-shadow: 2px 3px 0 rgba(0, 0, 0, .25); transition: transform .05s;
+}
+#tbtns { position: absolute; right: calc(14px + env(safe-area-inset-right)); bottom: 22px; width: 170px; height: 150px; }
+.tb {
+  position: absolute; border: 3px solid var(--ink); background: rgba(251, 243, 225, .92); color: var(--ink); font-family: inherit;
+  border-radius: 50%; box-shadow: 2px 3px 0 rgba(0, 0, 0, .3); touch-action: none; display: flex; align-items: center; justify-content: center; padding: 0;
+}
+.tb.down { transform: translate(2px, 2px); box-shadow: none; background: #ffe2b8; }
+.tb.big { width: 84px; height: 84px; right: 0; bottom: 18px; font-size: 38px; background: rgba(217, 101, 59, .92); }
+.tb.mid { width: 56px; height: 56px; font-size: 24px; }
+#tbtns .tb.mid:nth-child(2) { right: 92px; bottom: 0; }
+#tbtns .tb.mid:nth-child(3) { right: 70px; bottom: 82px; }
+#tbar { position: absolute; top: calc(10px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
+.tb.sm { position: static; width: 44px; height: 44px; font-size: 20px; border-radius: 12px 6px 14px 8px; }
+body.touch #energy { bottom: auto; top: 96px; left: 10px; right: auto; height: 100px; width: 24px; }
+body.touch #hotbar { bottom: 8px; padding: 4px; gap: 3px; }
+body.touch #hotbar .slot { width: 42px; height: 42px; }
+body.touch #hotbar .slot img { width: 36px; height: 36px; }
+body.touch #prompt { bottom: 64px; }
+body.touch #toasts { left: 50%; transform: translateX(-50%); bottom: auto; top: 64px; align-items: center; }
+body.touch .btn { min-height: 38px; padding: 4px 14px; }
+body.touch .slot { width: 50px; height: 50px; }
+
+/* ---------- small screens ---------- */
+@media (max-width: 900px), (max-height: 560px) {
+  #clock { min-width: 0; padding: 3px 10px; }
+  #date { font-size: 14px; } #time { font-size: 20px; } #weather { font-size: 13px; }
+  #gold { font-size: 17px; padding: 1px 10px; }
+  #where { font-size: 13px; padding: 1px 8px; }
+  #hud { top: 6px; right: 6px; gap: 4px; }
+  #needs { top: 6px; left: 6px; width: 120px; padding: 4px 8px; gap: 2px; }
+  .need { font-size: 12px; } .need .nb { height: 8px; }
+  .panel { width: 100vw; max-height: 100vh; height: 100vh; padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); border-radius: 0; border-width: 0; }
+  .ph h2 { font-size: 24px; }
+  .cols { gap: 12px; }
+  .col { min-width: 220px; }
+  .grid { grid-template-columns: repeat(auto-fill, 50px); }
+  .rrow { font-size: 16px; gap: 6px; }
+  .rrow .ri, .rrow .ri img, canvas.ri { width: 36px; height: 36px; }
+  .rrow .rp { width: 48px; font-size: 16px; }
+  .help ul { font-size: 15px; }
+  .title-card { padding: 10px 18px; }
+  .title-card h1 { font-size: 38px; }
+  .title-card canvas { width: 240px; height: 93px; }
+  .title-card .sub { font-size: 18px; }
+  .btn.big { font-size: 20px; }
+  #tip { display: none !important; }
+}
+@media (max-height: 420px) {
+  #joy { width: 112px; height: 112px; bottom: 12px; }
+  #tbtns { bottom: 10px; transform: scale(.88); transform-origin: bottom right; }
+  #needs { width: 96px; padding: 3px 6px; }
+  .need span { font-size: 10px; }
+  body.touch #energy { top: 62px; height: 70px; }
+}
+@media (orientation: portrait) and (max-width: 700px) {
+  body.touch #hotbar { bottom: 182px; }
+  body.touch #prompt { bottom: 236px; }
+  body.touch #hotbar .slot { width: 32px; height: 32px; }
+  body.touch #hotbar .slot img { width: 28px; height: 28px; }
+  .dialog { flex-direction: column; text-align: center; }
+  #tbar { top: calc(118px + env(safe-area-inset-top)); }
+  body.touch #energy { top: 64px; height: 44px; }
+}
