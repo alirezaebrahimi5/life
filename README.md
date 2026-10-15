@@ -38,6 +38,18 @@ npx tauri android build --debug --apk --target aarch64         # debug APK
 npm run android:build                                          # release APK (needs signing)
 ```
 
+#### Signed release APK
+
+Release builds are signed with a key that never goes in the repo. Create `src-tauri/gen/android/keystore.properties` (git-ignored):
+
+```properties
+storeFile=/absolute/path/to/your-release.jks
+keyAlias=hearthharvest
+password=your-keystore-password
+```
+
+Make a key once with `keytool -genkeypair -keystore your-release.jks -storetype PKCS12 -alias hearthharvest -keyalg RSA -keysize 4096 -validity 10000`. Then run `npx tauri android build --apk --target aarch64` to get a ~6 MB signed APK in `src-tauri/gen/android/app/build/outputs/apk/universal/release/`. **Back up your keystore**: you need the same key to publish updates.
+
 The debug APK is written to `src-tauri/gen/android/app/build/outputs/apk/`. Install it with `adb install -r <apk>`. On Android the game runs in landscape, full screen, with the screen kept awake, and it saves whenever the app goes to the background.
 
 ## Gameplay loop
