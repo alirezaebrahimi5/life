@@ -48,11 +48,13 @@
     [[17, 8], [30, 8], [17, 17], [30, 17]].forEach(([x, y]) => W.addObj(m, { type: 'lamppost', x, y, w: 1, h: 1 }));
     [[19, 15], [26, 15]].forEach(([x, y]) => W.addObj(m, { type: 'townbench', x, y, w: 1, h: 1 }));
     [[8, 9], [13, 16], [37, 9], [44, 16], [5, 16], [40, 9]].forEach(([x, y]) => W.addObj(m, { type: 'bush', x, y, w: 1, h: 1 }));
-    borderTrees(m, [[0, 13], [0, 14], [23, 0], [24, 0], [23, 29], [24, 29]]);
+    borderTrees(m, [[0, 13], [0, 14], [23, 0], [24, 0], [23, 29], [24, 29], [47, 13], [47, 14]]);
+    W.addObj(m, { type: 'signpost', x: 45, y: 11, w: 1, h: 1, inter: 'frontierSign' });
     m.exits = [
       { x: 0, y: 13, w: 1, h: 2, to: 'farm', tx: 30.3, ty: 5.9 },
       { x: 23, y: 0, w: 2, h: 1, to: 'forest', tx: 21.9, ty: 28.4 },
       { x: 23, y: 29, w: 2, h: 1, to: 'beach', tx: 21.9, ty: 1.6 },
+      { x: 47, y: 13, w: 1, h: 2, to: 'r:0,0', tx: 1.7, ty: 12.9 },
     ];
     m.walkSpots = [];
     for (let y = 8; y <= 25; y++) for (let x = 2; x < 46; x++) { const g = m.ground[y * 48 + x]; if ((g === 'cobble' || g === 'path') && !m.solid[y * 48 + x]) m.walkSpots.push([x, y]); }
@@ -152,14 +154,16 @@
         if (!t) break;
         let r = Math.random() * total, type = types[0];
         for (const k of types) { r -= na.types[k]; if (r <= 0) { type = k; break; } }
-        st.nodes[key(t[0], t[1])] = { type, hp: HP[type], v: rand(3) };
+        st.nodes[key(t[0], t[1])] = { type, hp: HP[type] || 3, v: rand(3) };
         have++;
       }
     }
-    if (m.forage && G.FORAGE[id]) {
-      const pool = G.FORAGE[id][season], n = m.forage.n + rand(3);
+    if (G.regions.isRegion(id) && G.events.meteorAt(id)) for (let i = 0; i < 3; i++) { const t = freeTile(m, m.nodeArea.area, null, st, m.nodeArea.avoid); if (t) st.nodes[key(t[0], t[1])] = { type: 'star', hp: 4, v: rand(3) }; }
+    const pool = m.foragePool || (G.FORAGE[id] && G.FORAGE[id][season]);
+    if (m.forage && pool && pool.length) {
+      const n = (m.forage.n + rand(3)) * (G.events.bloom() ? 2 : 1);
       for (let i = 0; i < n; i++) {
-        const t = freeTile(m, m.forage.area, m.forage.ground || 'grass', st);
+        const t = freeTile(m, m.forage.area, m.forage.ground === undefined ? 'grass' : m.forage.ground, st);
         if (t) st.forage[key(t[0], t[1])] = pool[rand(pool.length)];
       }
     }
@@ -171,7 +175,14 @@
     const st = PL.state(id);
     if (st.day !== G.dayIndex()) PL.refresh(id);
   };
-  PL.endDay = function () { for (const id of ['town', 'beach', 'forest', 'mine']) PL.state(id).day = -1; };
+  PL.endDay = function () {
+    const S = G.S, day = G.dayIndex();
+    for (const id in S.places) {
+      S.places[id].day = -1;
+      // forget the daily resources of frontier regions you haven't visited in a while (they regenerate)
+      if (G.regions.isRegion(id) && (!S.regions[id] || day - (S.regions[id].last || 0) > 7)) delete S.places[id];
+    }
+  };
 
   // ---------- interaction in these maps ----------
   PL.solidAt = function (m, x, y) {
@@ -207,8 +218,9 @@
       const drop = {
         rock: [['stone', 1 + rand(2)], Math.random() < .08 ? ['coal', 1] : null],
         copper: [['copper_ore', 1 + rand(3)]], iron: [['iron_ore', 1 + rand(2)]], gold: [['gold_ore', 1 + rand(2)]],
-        coal: [['coal', 1 + rand(2)]], quartz: [['quartz', 1]],
-      }[n.type].filter(Boolean);
+        coal: [['coal', 1 + rand(2)]], quartz: [['quartz', 1]], star: [['star_shard', 1]],
+      }[n.type] || [[n.type, 1 + rand(2)]];
+      drop.splice(0, drop.length, ...drop.filter(Boolean));
       drop.forEach(([id, q]) => { G.give(id, q); G.fx.pop(cx, cy - 30, `+${q} ${G.ITEMS[id].name}`); });
     }
     return true;
@@ -245,8 +257,9 @@
       case 'wardrobe': G.life.openWardrobe(); return true;
       case 'sink': G.life.drink(50, 'You drink a glass of cool water.'); return true;
       case 'storage': G.ui.openStorage('Fridge'); return true;
+      case 'frontierSign': G.ui.toast('East: THE FRONTIER — endless lands, rare seeds, strange fish and lost recipes. (Press J for your journal map.)'); return true;
     }
-    return false;
+    return G.regions.interact(m, inter);
   };
 
   PL.prompt = function (m, x, y, inter) {
@@ -256,7 +269,7 @@
     if (!inter) return '';
     return {
       shopDoor: inter.shop && G.SHOPS[inter.shop] ? 'Enter ' + G.SHOPS[inter.shop].name : '', townhouse: 'Knock', cart: 'Browse the cart', notice: 'Notice board',
-      fountain: 'Drink', caveDoor: 'Enter the mine', ladder: 'Climb out', bed: 'Sleep', wardrobe: 'Change clothes', sink: 'Drink water', storage: 'Open fridge',
-    }[inter.type] || '';
+      fountain: 'Drink', caveDoor: 'Enter the mine', ladder: 'Climb out', bed: 'Sleep', wardrobe: 'Change clothes', sink: 'Drink water', storage: 'Open fridge', frontierSign: 'Read sign',
+    }[inter.type] || G.regions.PROMPTS[inter.type] || '';
   };
 })();

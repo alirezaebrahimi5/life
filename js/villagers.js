@@ -137,7 +137,7 @@
     const q = { id: ++S.reqSeq, who, due: day + 3 };
     const r = Math.random(), hasAnimals = S.animals.length > 0;
     if (r < .4) {
-      const crops = Object.keys(G.CROPS).filter(c => G.CROPS[c].seasons.includes(G.SKEYS[S.season]));
+      const crops = Object.keys(G.CROPS).filter(c => !G.CROPS[c].gen && G.CROPS[c].seasons.includes(G.SKEYS[S.season]));
       const c = G.CROPS[pick(crops)];
       q.kind = 'item'; q.item = c.id; q.qty = c.sell >= 150 ? 1 + rand(2) : 3 + rand(5);
       q.reward = Math.round(c.sell * q.qty * 1.8 + 30);

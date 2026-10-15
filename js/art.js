@@ -474,7 +474,7 @@
         [[-6, 2], [0, -3], [6, 3]].forEach(p => A.dot(ctx, bx + p[0], by - 6 + p[1], 2, '#3a2416'));
         return;
       }
-      const tall = id === 'corn' || id === 'wheat';
+      const tall = id === 'corn' || id === 'wheat' || c.shape === 'tall';
       if (stage === 1) {
         A.line(ctx, [[bx, by], [bx, by - 9]], { stroke: '#4c8a34', lw: 2.5, seed });
         A.ellipse(ctx, bx - 5, by - 10, 5, 2.6, { fill: LEAF2, seed, rot: -.5, lw: 2 });
@@ -483,14 +483,14 @@
       }
       if (tall) {
         const h = stage === 2 ? 22 : stage === 3 ? 38 : 44;
-        const stalk = id === 'wheat' && stage === 4 ? '#c9a443' : '#5c9e3f';
+        const stalk = (id === 'wheat' || c.gen) && stage === 4 ? '#c9a443' : '#5c9e3f';
         [-8, 0, 8].forEach((dx, i) => {
           A.line(ctx, [[bx + dx * .5, by], [bx + dx, by - h]], { stroke: INK, lw: 5.5, seed: seed + i, j: .5 });
           A.line(ctx, [[bx + dx * .5, by], [bx + dx, by - h]], { stroke: stalk, lw: 3, seed: seed + i, j: .5 });
           if (stage >= 3) A.ellipse(ctx, bx + dx + (dx < 0 ? -4 : 4), by - h * .5, 6, 2.5, { fill: id === 'wheat' && stage === 4 ? '#d9b85a' : LEAF, seed: seed + i, rot: dx < 0 ? .5 : -.5, lw: 2 });
         });
         if (stage === 4) {
-          if (id === 'wheat') [-8, 0, 8].forEach((dx, i) => A.ellipse(ctx, bx + dx, by - h - 4, 3.5, 7, { fill: c.color, seed: i + 3, lw: 2 }));
+          if (id === 'wheat' || c.gen) [-8, 0, 8].forEach((dx, i) => A.ellipse(ctx, bx + dx, by - h - 4, 3.5, 7, { fill: c.color, seed: i + 3, lw: 2 }));
           else { A.produce(ctx, 'corn', bx + 9, by - 26, .7); }
         }
         return;
@@ -512,7 +512,7 @@
             A.ellipse(ctx, bx, by - 1, 8, 4.5, { fill: c.color, seed, lw: 2 });
             break;
           case 'round':
-            if (id === 'tomato') [[-7, -10], [6, -12], [0, -19]].forEach(p => A.produce(ctx, id, bx + p[0], by + p[1], .45));
+            if (id === 'tomato' || (c.gen && c.cat === 'fruit')) [[-7, -10], [6, -12], [0, -19]].forEach(p => A.produce(ctx, id, bx + p[0], by + p[1], .45));
             else A.ellipse(ctx, bx, by - 1, 9, 5, { fill: c.color, seed, lw: 2 });
             break;
           case 'long':

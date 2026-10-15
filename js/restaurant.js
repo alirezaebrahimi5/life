@@ -13,7 +13,7 @@
 
   R.reset = function () { R.customers = []; R.spawnT = 4; };
   R.menu = () => G.S.rest.menu.filter(id => G.cook.get(id));
-  R.price = d => Math.round(d.value * 1.4 * (G.S.up.range ? 1.2 : 1) * (G.build.restBonus().spice ? 1.1 : 1));
+  R.price = d => Math.round(d.value * 1.4 * (G.S.up.range ? 1.2 : 1) * (G.build.restBonus().spice ? 1.1 : 1) * G.events.dishMul(d));
   R.isServing = () => G.S.rest.open && G.S.time >= 9 * 60 && G.S.time < 22 * 60;
 
   R.toggleMenu = function (id) {

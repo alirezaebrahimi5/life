@@ -57,8 +57,10 @@
   // ---------- moving between places ----------
   G.warp = function (scene, tx, ty, dir) {
     G.fishing.cancel();
+    if (!W.maps[scene] && G.regions.isRegion(scene)) G.regions.ensureMap(scene);
     P.scene = scene; P.x = tx * T; P.y = ty * T; P.dir = dir || P.dir; fade = 1;
     PL.ensure(scene);
+    G.regions.onEnter(scene);
     G.audio.sfx('door');
   };
   G.enterRest = function () {
@@ -129,6 +131,7 @@
     if (k === 'f') { const s = G.S.inv[G.S.sel]; if (s) G.life.consume(s.id); return; }
     if (k === 'q') { const t = target(); if (!G.build.pickup(P.scene, t.x, t.y)) G.ui.toast('Nothing you built is there.'); G.ui.refreshHotbar(); return; }
     if (k === 'c') { G.build.openBook(); return; }
+    if (k === 'j') { G.events.openJournal(); return; }
     if (k === 'm') { G.audio.toggleMusic(); return; }
     if (k === 'i' || k === 'tab') { e.preventDefault(); G.ui.openInventory(); return; }
     if (k === 'r') { G.ui.openBook(); return; }
@@ -243,7 +246,10 @@
   const grounds = {};
   function groundFor(m) {
     const k = m.id + '_' + G.S.season;
-    if (!grounds[k]) { for (const g in grounds) if (g.startsWith(m.id + '_')) delete grounds[g]; grounds[k] = A.renderGround(m, G.S.season); }
+    if (!grounds[k]) {
+      for (const g in grounds) if (g.startsWith(m.id + '_') || (m.region && g.startsWith('r:'))) delete grounds[g];
+      grounds[k] = A.renderGround(m, G.S.season);
+    }
     return grounds[k];
   }
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -363,7 +369,7 @@
 
     // screen space
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const outdoor = OUTDOOR[m.id];
+    const outdoor = OUTDOOR[m.id] || m.region;
     if (outdoor) drawWeather();
     let dark = clamp((S.time - 18 * 60) / 150, 0, 1) * .5;
     if (!outdoor) dark *= .35;
@@ -418,7 +424,8 @@
         G.ui.updateHud();
         G.life.hud();
         const where = document.getElementById('where');
-        if (where.textContent !== PLACE_NAMES[P.scene]) where.textContent = PLACE_NAMES[P.scene];
+        const m = curMap(), name = m.region ? `${m.name} (${m.rx}, ${m.ry})` : PLACE_NAMES[P.scene];
+        if (where.textContent !== name) where.textContent = name;
       }
     }
     requestAnimationFrame(frame);
@@ -443,7 +450,9 @@
   }
   function startGame(saved) {
     G.S = prepareState(saved ? G.migrate(saved) : G.newState());
+    G.gen.start();
     W.rebuild();
+    if (G.regions.isRegion(G.S.pos.scene)) G.regions.ensureMap(G.S.pos.scene);
     if (!G.S.shipping || G.S.shipping.length < 36) G.S.shipping = (G.S.shipping || []).concat(new Array(36).fill(null)).slice(0, 36);
     G.cook.loadInventions();
     P.scene = G.S.pos.scene in W.maps ? G.S.pos.scene : 'farm';
@@ -460,7 +469,7 @@
     fade = 1;
     G.ui.refreshHotbar();
     G.ui.updateHud();
-    if (!saved) G.ui.openHelp(true);
+    if (!saved) { G.events.roll(); G.ui.openHelp(true); }
   }
 
   async function boot() {

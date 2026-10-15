@@ -54,7 +54,7 @@
       const l = list(), S = G.S;
       if (id === 'general') {
         b.append(el('h3', null, `${G.SEASONS[S.season]} seeds`));
-        Object.keys(G.CROPS).filter(c => G.CROPS[c].seasons.includes(G.SKEYS[S.season])).forEach(c => l.append(buyRow('seed_' + c, G.ITEMS['seed_' + c].price)));
+        Object.keys(G.CROPS).filter(c => !G.CROPS[c].gen && G.CROPS[c].seasons.includes(G.SKEYS[S.season])).forEach(c => l.append(buyRow('seed_' + c, G.ITEMS['seed_' + c].price)));
         b.append(l);
         b.append(el('h3', null, 'Groceries & supplies'));
         const l2 = list();
@@ -245,8 +245,8 @@
       const S = G.S, day = G.dayIndex();
       if (!S.cart || S.cart.day !== day) {
         const pool = G.CART_POOL.slice().sort(() => Math.random() - .5).slice(0, 5);
-        const off = Object.keys(G.CROPS).filter(c => !G.CROPS[c].seasons.includes(G.SKEYS[S.season])).sort(() => Math.random() - .5).slice(0, 2).map(c => 'seed_' + c);
-        S.cart = { day, items: pool.concat(off).map(id => ({ id, price: Math.max(50, Math.round(G.ITEMS[id].price * (1.5 + Math.random()))), qty: 1 + Math.floor(Math.random() * 5) })) };
+        const off = Object.keys(G.CROPS).filter(c => !G.CROPS[c].gen && !G.CROPS[c].seasons.includes(G.SKEYS[S.season])).sort(() => Math.random() - .5).slice(0, 2).map(c => 'seed_' + c);
+        S.cart = { day, items: pool.concat(off).map(id => ({ id, price: Math.max(50, Math.round(G.ITEMS[id].price * (1.5 + Math.random()))), qty: 1 + Math.floor(Math.random() * 5) })).concat(G.events.cartExtras()) };
       }
       b.append(el('p', 'muted', 'Rare goods from far away, with new stock every day. Out-of-season seeds keep until their season comes.'));
       const l = list();

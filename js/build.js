@@ -413,7 +413,7 @@
     G.ui.open('Structure Book', b => {
       const el = G.ui.el, S = G.S;
       const tabs = el('div', 'tabs wrap');
-      ['Guide'].concat(G.BP_CATS).forEach(c => {
+      ['Guide'].concat(G.BP_CATS, (S.genBP || []).length ? ['Discovered'] : []).forEach(c => {
         const t = el('button', 'btn' + (bookCat === c ? ' sel' : ''), c);
         t.onclick = () => { bookCat = c; G.ui.refresh(); };
         tabs.append(t);
@@ -423,7 +423,7 @@
       const list = el('div', 'list');
       for (const id in G.BLUEPRINTS) {
         const bp = G.BLUEPRINTS[id];
-        if (bp.cat !== bookCat) continue;
+        if (bp.cat !== bookCat || (bp.gen && !(S.genBP || []).includes(id))) continue;
         const row = el('div', 'rrow');
         row.dataset.id = id;
         const have = G.Inv.count(S.inv, id);

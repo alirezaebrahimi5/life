@@ -83,6 +83,7 @@
     const S = G.S, it = G.ITEMS[id];
     if (!it) return false;
     if (it.type === 'pet' || it.toy) return L.petUse(id);
+    if (it.type === 'scroll') return G.gen.learn(id);
     if (it.type === 'fish') { G.ui.toast('Cook the fish before eating it!'); return false; }
     if (it.medicine) {
       G.Inv.remove(S.inv, id, 1);

@@ -322,6 +322,7 @@
     G.save();
     G.audio.sfx('sleep');
     summary.lifeReport = lifeReport; summary.buildReport = buildReport;
+    summary.news = G.events.roll();
     G.ui.daySummary(summary);
   };
 })();

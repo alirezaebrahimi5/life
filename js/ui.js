@@ -159,7 +159,7 @@
           <li><b>E / Space</b> or <b>click a nearby tile</b> — use tool, harvest, interact</li>
           <li><b>1–0 / mouse wheel</b> — choose hotbar item</li>
           <li><b>F</b> — eat / drink / use the selected item · <b>Q</b> — pick up something you built · <b>C</b> — Structure Book</li>
-          <li><b>I</b> — backpack · <b>R</b> — recipe book · <b>M</b> — mute music · <b>Esc</b> — menu</li>
+          <li><b>I</b> — backpack · <b>R</b> — recipe book · <b>J</b> — journal & world map · <b>M</b> — mute music · <b>Esc</b> — menu</li>
         </ul>
         <h3>Farming</h3>
         <ul>
@@ -187,6 +187,7 @@
         </ul>
         <h3>Building & automation</h3>
         <ul>
+          <li><b>The Frontier</b>: take the east road out of town. It never ends — every region is generated from your world seed with its own biome, traders, ruins, camps, rare seeds, fish, materials, recipes and machine blueprints. Press <b>J</b> for your journal map.</li>
           <li>Press <b>C</b> for the <b>Structure Book</b>: craft floors, walls, gates, chests, machines, belts and auto-farms, then place them on your farm. <b>Q</b> picks things up.</li>
         </ul>
         <h3>Taking care of yourself</h3>
@@ -429,13 +430,19 @@
     U.open('Recipe Book', b => {
       const C = G.cook, S = G.S;
       const tabs = el('div', 'tabs');
-      tabs.append(btn(`Classics (${Object.keys(S.known).length}/${Object.keys(C.recipes).length})`, () => { bookTab = 'classic'; U.refresh(); }, bookTab === 'classic' ? 'sel' : ''),
+      const classics = Object.keys(C.recipes).filter(id => !C.recipes[id].gen), specials = Object.keys(S.known).filter(id => /^gr/.test(id));
+      tabs.append(btn(`Classics (${classics.filter(id => S.known[id]).length}/${classics.length})`, () => { bookTab = 'classic'; U.refresh(); }, bookTab === 'classic' ? 'sel' : ''),
+        btn(`Specialties (${specials.length})`, () => { bookTab = 'special'; U.refresh(); }, bookTab === 'special' ? 'sel' : ''),
         btn(`My inventions (${Object.keys(S.inventions).length})`, () => { bookTab = 'inv'; U.refresh(); }, bookTab === 'inv' ? 'sel' : ''));
       b.append(tabs);
       const list = el('div', 'list');
-      if (bookTab === 'classic') {
+      if (bookTab === 'special') {
+        if (!specials.length) list.append(el('p', null, 'Regional specialties are found as recipe scrolls in the frontier: traders, relic chests, camps and the Traveling Cart.'));
+        specials.forEach(id => list.append(dishRow(C.get(id))));
+      } else if (bookTab === 'classic') {
         for (const id in C.recipes) {
           const d = C.recipes[id];
+          if (d.gen) continue;
           if (S.known[id]) list.append(dishRow(d));
           else {
             const row = el('div', 'rrow locked');
@@ -541,6 +548,7 @@
           if (p.found) b.append(el('p', null, `🐾 ${p.name} brought you a gift: ${G.ITEMS[p.found].name}!`));
         }
       }
+      if (s.news && s.news.length) { b.append(el('h3', null, '📰 News')); s.news.forEach(n => b.append(el('p', null, n))); }
       const rr = s.reqReport;
       if (rr && rr.fresh) b.append(el('p', null, '📌 A villager posted a new request on the notice board.'));
       if (rr && rr.expired) b.append(el('p', 'bad-line', `${rr.expired} request${rr.expired > 1 ? 's' : ''} expired.`));

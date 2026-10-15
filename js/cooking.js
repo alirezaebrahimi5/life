@@ -103,6 +103,16 @@
       C.registerItem(d);
     });
   };
+  // generated regional specialties (see gen.js)
+  C.addRecipe = function (r) {
+    const d = makeDef(r.id, r.name, r.method, r.ings, Math.max(4.5, C.rate(r.method, r.ings)), false);
+    d.gen = true;
+    d.value = Math.round(d.value * 1.3);
+    C.recipes[r.id] = d;
+    C.byKey[C.key(r.method, r.ings)] = d;
+    C.registerItem(d);
+    G.ITEMS['dish_' + r.id].desc = 'A regional specialty from the frontier.';
+  };
   C.loadInventions = function () {
     for (const id in G.S.inventions) C.registerItem(G.S.inventions[id]);
   };
@@ -164,8 +174,10 @@
   };
 
   // What the player will get, without revealing undiscovered classics
+  const norm = ings => ings.map(i => (G.ITEMS[i] && G.ITEMS[i].fishy) ? 'fish' : i);
+  C.classicFor = (method, ings) => C.byKey[C.key(method, ings)] || C.byKey[C.key(method, norm(ings))];
   C.preview = function (method, ings) {
-    const r = C.byKey[C.key(method, ings)];
+    const r = C.classicFor(method, ings);
     if (r) return G.S.known[r.id] ? { state: 'known', def: r } : { state: 'secret' };
     const inv = C.findInvention(method, ings);
     return inv ? { state: 'known', def: inv } : { state: 'new' };
@@ -182,7 +194,7 @@
   C.cook = function (method, ings, times) {
     if (!ings.length || C.maxTimes(ings) < times) return null;
     ings.forEach(i => G.takeAll(i, times));
-    let def = C.byKey[C.key(method, ings)], isNew = false, kind = 'recipe';
+    let def = C.classicFor(method, ings), isNew = false, kind = 'recipe';
     if (def) {
       if (!G.S.known[def.id]) { G.S.known[def.id] = true; isNew = true; }
     } else {

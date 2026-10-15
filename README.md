@@ -31,6 +31,13 @@ Then open http://localhost:8765. (Opening `index.html` directly also works.)
 11. **Structure Book (C)**: craft and place floors, walls, fences, gates, chests, decor and sprinklers. It also has **Factorio-style automation**: conveyor belts, furnace, kiln, preserves jar, keg, cheese press, auto-mill, auto harvester, planter and tiller, produce collector, Pantry Link, extractor and Auto Cook. The book's Guide tab has example factories.
 12. **Life**: food, water and health meters. Neglect them and you get sick; cure it with medicine or a Clinic treatment, and if you collapse you wake up at the Clinic. Your house has a bed, a wardrobe, a sink, and furniture you place. You can buy clothes and haircuts and adopt a dog, cat or bunny. Pets need food and play, and a happy pet brings you gifts. Restaurant furniture adds ambience and kitchen bonuses.
 
+13. **The Frontier (infinite procedural world)**: the east road out of town leads to an endless grid of regions, like No Man's Sky. Each new farm gets a random **world seed**, and everything is generated from it, so every playthrough is different:
+    - **10 biomes**: meadow, desert, tundra, swamp, volcanic, crystal, mushroom, jungle, autumn and coast. Each has its own terrain, decorations, water or lava, ore and material nodes, forage and fish.
+    - **Region features**: traders with daily stock, ruins with relic chests, travelers' camps with quests, healing shrines, lore monoliths that reveal nearby regions, lakes and groves. The farther you travel, the higher the tier and the rarer the loot.
+    - **Generated content from puzzle pieces**: crops (shape × colour × pattern × flavour × seasons × stats), fish, forage, materials, regional recipe scrolls, and machine blueprints whose artisan goods are built from whatever you feed them (e.g. *Smoked Ghost Loach*, *Candied Moonberry*). Everything plugs into farming, cooking, invention and automation.
+    - **Daily world events**: market booms, food festivals, meteor showers (Star Shards), traveling chefs, seed merchants, wild blooms and ruin rumors.
+    - **Journal (J)**: a world map of explored regions, a codex of discoveries and a news log.
+
 Seasons last 28 days. Crops wither when their season ends. The game autosaves each night (localStorage).
 
 ## Code map
@@ -53,5 +60,9 @@ Seasons last 28 days. Crops wither when their season ends. The game autosaves ea
 | `js/fishing.js` | casting and the catch minigame |
 | `js/life.js` | hunger, thirst, health, sickness, pets, clothes, home furniture |
 | `js/shops.js` | all town shop panels |
+| `js/gen.js` | seeded procedural generator: crops, fish, forage, materials, recipes, machines, artisan goods (lazy, via proxies) |
+| `js/regions.js` | infinite frontier: biomes, region layout, features, traders, relics, camps, shrines, monoliths |
+| `js/events.js` | daily world events and the Journal (world map, codex, news) |
+| `js/art3.js` | art for generated content, biome decorations and frontier features |
 | `js/ui.js` | HUD and all panels (store, chest, bin, stove, recipe book, menu board) |
 | `js/main.js` | input, player movement, camera, render loop |

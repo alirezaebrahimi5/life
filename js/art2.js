@@ -342,7 +342,7 @@
       A.dot(ctx, 17, 16, 1.8, INK); A.dot(ctx, 23, 16, 1.8, INK);
       return;
     }
-    const long = ['tuna', 'pike', 'salmon', 'trout', 'catfish', 'halibut'].includes(id);
+    const long = ['tuna', 'pike', 'salmon', 'trout', 'catfish', 'halibut'].includes(id) || f.long;
     A.poly(ctx, [[9, 20], [1, 12], [2, 28]], { fill: d, seed: 4 });
     A.ellipse(ctx, 21, 20, long ? 15 : 12, long ? 7 : 8, { fill: col, seed: 3 });
     A.line(ctx, [[14, 16], [13, 24]], { stroke: d, lw: 1.6, seed: 1 });
